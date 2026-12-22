@@ -1,0 +1,24 @@
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Generated TTS audio, ambient beds, snapshots & resolved JSONs
+.cache/
+
+# Compiled macOS renderer binary (rebuilt by ./setup.sh)
+engine/morph_render
+
+# Rendered output media
+output/*.mp4
+output/*.mov
+output/*.pptx
+output/*.m4a
+output/*.wav
+!output/.gitkeep
+
+# OS & editor files
+.DS_Store
+*.swp
+.vscode/
+.idea/

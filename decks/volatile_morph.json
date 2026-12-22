@@ -1,0 +1,250 @@
+{
+  "title": "volatile vs synchronized — Under the Hood",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+5%",
+  "aspect": "16:9",
+  "fps": 30,
+  "captions": true,
+  "music": true,
+  "bgColor": "#0B1020",
+  "bgAccentA": "#38BDF8",
+  "bgAccentB": "#A78BFA",
+  "keyframes": [
+    {
+      "id": "hook",
+      "tag": "INTRO",
+      "title": "",
+      "morphDuration": 0.7,
+      "narration": "Two Java threads run on two CPU cores. One writes data forty-two and sets ready to true. The other sees ready equal true... and reads zero. Here is what actually happens inside the silicon.",
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "hero_title", "kind": "text", "x": 260, "y": 210, "w": 1400, "h": 110, "text": "volatile  vs  synchronized", "fontSize": 82, "fontStyle": "mono", "textColor": "#F8FAFC", "align": "center", "bold": true },
+        { "id": "hero_sub", "kind": "text", "x": 260, "y": 330, "w": 1400, "h": 50, "text": "From Java Bytecode → MESI Cache Coherence → CPU Silicon", "fontSize": 28, "textColor": "#94A3B8", "align": "center", "bold": false },
+        { "id": "core1", "kind": "box", "x": 310, "y": 465, "w": 360, "h": 180, "radius": 20, "fill": "#141D33", "stroke": "#38BDF8", "strokeWidth": 2.5, "glow": "#38BDF866", "text": "Thread 1  (Core 1)", "subtext": "data = 42\nready = true", "fontSize": 24, "textColor": "#38BDF8", "fontStyle": "mono" },
+        { "id": "ram", "kind": "box", "x": 790, "y": 485, "w": 340, "h": 140, "radius": 20, "fill": "#0F2329", "stroke": "#2DD4BF", "strokeWidth": 2.5, "glow": "#2DD4BF55", "text": "Main Memory", "subtext": "data = 0  |  ready = false", "fontSize": 22, "textColor": "#2DD4BF", "fontStyle": "mono" },
+        { "id": "core2", "kind": "box", "x": 1250, "y": 465, "w": 360, "h": 180, "radius": 20, "fill": "#141D33", "stroke": "#A78BFA", "strokeWidth": 2.5, "glow": "#A78BFA66", "text": "Thread 2  (Core 2)", "subtext": "ready == true → data = 0 ?", "fontSize": 24, "textColor": "#A78BFA", "fontStyle": "mono" }
+      ],
+      "arrows": [
+        { "id": "a_c1_ram", "x1": 676, "y1": 555, "x2": 784, "y2": 555, "color": "#38BDF8", "width": 3.5 },
+        { "id": "a_ram_c2", "x1": 1136, "y1": 555, "x2": 1244, "y2": 555, "color": "#A78BFA", "width": 3.5 }
+      ],
+      "packets": [
+        { "id": "p_hook", "points": [[676, 555], [784, 555]], "color": "#FBBF24", "speed": 0.85, "radius": 8 },
+        { "id": "p_hook2", "points": [[1136, 555], [1244, 555]], "color": "#FB7185", "speed": 0.85, "phase": 0.5, "radius": 8 }
+      ]
+    },
+    {
+      "id": "cache_split",
+      "tag": "01 / VISIBILITY",
+      "title": "Why Private CPU Caches Hide Writes",
+      "morphDuration": 0.95,
+      "narration": "Each CPU core does not talk straight to RAM. It reads and writes inside a tiny, blazing-fast L1 cache and a store buffer. So Core 1 updates its own copy, while Core 2 keeps reading stale data at zero.",
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "core1", "kind": "box", "x": 220, "y": 190, "w": 460, "h": 310, "radius": 22, "fill": "#121B30", "stroke": "#38BDF8", "strokeWidth": 2.5, "glow": "#38BDF844", "text": "CPU Core 1 (Thread 1)", "subtext": "Registers (~0.3 ns)", "fontSize": 24, "textColor": "#38BDF8" },
+        { "id": "c1_l1", "kind": "box", "x": 265, "y": 295, "w": 370, "h": 88, "radius": 12, "fill": "#0B1628", "stroke": "#34D399", "strokeWidth": 2.2, "glow": "#34D39955", "text": "L1 Cache:  x = 1", "subtext": "32–64 KB  •  ~1 ns", "fontSize": 21, "textColor": "#34D399", "fontStyle": "mono", "zIndex": 2 },
+        { "id": "c1_sb", "kind": "pill", "x": 265, "y": 405, "w": 370, "h": 54, "fill": "#FBBF2428", "stroke": "#FBBF24", "strokeWidth": 1.8, "text": "Store Buffer: [x = 1 pending]", "fontSize": 17, "textColor": "#FBBF24", "fontStyle": "mono", "zIndex": 2 },
+
+        { "id": "core2", "kind": "box", "x": 1240, "y": 190, "w": 460, "h": 310, "radius": 22, "fill": "#121B30", "stroke": "#A78BFA", "strokeWidth": 2.5, "glow": "#A78BFA44", "text": "CPU Core 2 (Thread 2)", "subtext": "Registers (~0.3 ns)", "fontSize": 24, "textColor": "#A78BFA" },
+        { "id": "c2_l1", "kind": "box", "x": 1285, "y": 295, "w": 370, "h": 88, "radius": 12, "fill": "#22101A", "stroke": "#FB7185", "strokeWidth": 2.2, "glow": "#FB718555", "text": "L1 Cache:  x = 0  (STALE)", "subtext": "32–64 KB  •  ~1 ns", "fontSize": 20, "textColor": "#FB7185", "fontStyle": "mono", "zIndex": 2 },
+        { "id": "c2_sb", "kind": "pill", "x": 1285, "y": 405, "w": 370, "h": 54, "fill": "#0F172A", "stroke": "#475569", "strokeWidth": 1.4, "text": "Store Buffer: empty", "fontSize": 17, "textColor": "#64748B", "fontStyle": "mono", "zIndex": 2 },
+
+        { "id": "bus", "kind": "pill", "x": 380, "y": 580, "w": 1160, "h": 56, "fill": "#FB923C25", "stroke": "#FB923C", "strokeWidth": 2.2, "text": "L3 CACHE (~12 ns)  →  SYSTEM BUS  (100× slower than registers)", "fontSize": 19, "textColor": "#FB923C", "fontStyle": "mono" },
+        { "id": "ram", "kind": "box", "x": 540, "y": 700, "w": 840, "h": 120, "radius": 18, "fill": "#0F2329", "stroke": "#FB7185", "strokeWidth": 2.4, "glow": "#FB718544", "text": "Main Memory (RAM)  •  ~60–100 ns", "subtext": "Heap:  x = 0   (Core 1's write hasn't flushed yet!)", "fontSize": 23, "textColor": "#2DD4BF", "fontStyle": "mono" }
+      ],
+      "arrows": [
+        { "id": "a_c1_ram", "x1": 450, "y1": 506, "x2": 450, "y2": 574, "color": "#38BDF8", "width": 3.5 },
+        { "id": "a_ram_c2", "x1": 1470, "y1": 506, "x2": 1470, "y2": 574, "color": "#A78BFA", "width": 3.5 },
+        { "id": "a_bus_ram", "x1": 960, "y1": 642, "x2": 960, "y2": 694, "color": "#FB923C", "width": 3.5 }
+      ],
+      "packets": []
+    },
+    {
+      "id": "volatile_code",
+      "tag": "02 / VOLATILE",
+      "title": "The volatile Keyword & Happens-Before Piggybacking",
+      "morphDuration": 0.95,
+      "narration": "Marking hasNewFrame volatile turns writes into a release barrier and reads into an acquire barrier. Writing true flushes the frame and counter with it, so Thread 2 never reads a null or half-built frame.",
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "code_store", "kind": "code", "x": 90, "y": 175, "w": 680, "h": 430, "radius": 18, "fill": "#0B1020F5", "stroke": "#38BDF8", "strokeWidth": 2.2, "glow": "#38BDF833", "text": "FrameExchanger.java", "fontSize": 18, "lines": [
+          "public class FrameExchanger {",
+          "  private long framesStored = 0;",
+          "  private Frame frame = null;",
+          "  private volatile boolean hasNewFrame;",
+          "",
+          "  public void storeFrame(Frame f) {",
+          "    this.frame = f;",
+          "    this.framesStored++;",
+          "    this.hasNewFrame = true; // RELEASE",
+          "  }",
+          "}"
+        ], "activeLines": [3, 6, 7, 8], "highlightColor": "#FBBF24" },
+
+        { "id": "ram", "kind": "box", "x": 850, "y": 240, "w": 260, "h": 290, "radius": 20, "fill": "#0F2329", "stroke": "#FBBF24", "strokeWidth": 2.6, "glow": "#FBBF2455", "text": "Coherent\nMemory", "subtext": "frame = [Obj]\nstored = 1\nhasNew = true ★", "fontSize": 22, "textColor": "#FBBF24", "fontStyle": "mono" },
+
+        { "id": "code_take", "kind": "code", "x": 1190, "y": 175, "w": 640, "h": 430, "radius": 18, "fill": "#0B1020F5", "stroke": "#A78BFA", "strokeWidth": 2.2, "glow": "#A78BFA33", "text": "Consumer (Thread 2)", "fontSize": 18, "lines": [
+          "public Frame takeFrame() {",
+          "  // ACQUIRE barrier on volatile read",
+          "  while (!hasNewFrame) {",
+          "    // spin until true",
+          "  }",
+          "  // Guaranteed fresh values!",
+          "  Frame f = this.frame;",
+          "  this.hasNewFrame = false;",
+          "  return f;",
+          "}"
+        ], "activeLines": [2, 6], "highlightColor": "#34D399" },
+
+        { "id": "rule_pill", "kind": "box", "x": 220, "y": 670, "w": 1480, "h": 130, "radius": 18, "fill": "#141D33", "stroke": "#FBBF24", "strokeWidth": 2.0, "text": "HAPPENS-BEFORE PIGGYBACKING RULE", "subtext": "All writes BEFORE `hasNewFrame = true` are flushed in order and become visible after reading `true`.", "fontSize": 22, "textColor": "#FBBF24" }
+      ],
+      "arrows": [
+        { "id": "a_c1_ram", "x1": 776, "y1": 385, "x2": 844, "y2": 385, "color": "#FBBF24", "width": 4.0 },
+        { "id": "a_ram_c2", "x1": 1116, "y1": 385, "x2": 1184, "y2": 385, "color": "#34D399", "width": 4.0 }
+      ],
+      "packets": [
+        { "id": "p_flush", "points": [[776, 385], [844, 385]], "color": "#FBBF24", "label": "RELEASE", "speed": 0.9, "radius": 9 },
+        { "id": "p_acq", "points": [[1116, 385], [1184, 385]], "color": "#34D399", "label": "ACQUIRE", "speed": 0.9, "phase": 0.5, "radius": 9 }
+      ]
+    },
+    {
+      "id": "mesi_bus",
+      "tag": "03 / HARDWARE MESI",
+      "title": "MESI Cache Coherence & Coherency Bus",
+      "morphDuration": 1.0,
+      "narration": "Down on the silicon, four cores stay coherent through the MESI protocol. When Core 1 writes true, it broadcasts an Invalidate signal across the coherency bus, flipping every other core's cache line to Invalid while taking ownership as Modified.",
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "core1", "kind": "box", "x": 100, "y": 185, "w": 390, "h": 240, "radius": 18, "fill": "#121B30", "stroke": "#38BDF8", "strokeWidth": 2.4, "glow": "#38BDF844", "text": "Core 1 (Writer)", "subtext": "flag = true\nStoreBuf: pending", "fontSize": 22, "textColor": "#38BDF8", "fontStyle": "mono" },
+        { "id": "m1", "kind": "badge", "x": 420, "y": 205, "w": 50, "h": 50, "radius": 10, "fill": "#FBBF2433", "stroke": "#FBBF24", "strokeWidth": 2.5, "glow": "#FBBF24", "text": "M", "textColor": "#FBBF24", "fontSize": 26, "zIndex": 3 },
+
+        { "id": "core2", "kind": "box", "x": 540, "y": 185, "w": 390, "h": 240, "radius": 18, "fill": "#1A1228", "stroke": "#FB7185", "strokeWidth": 2.4, "glow": "#FB718544", "text": "Core 2 (Reader)", "subtext": "flag = ???\nInvQueue: INV(flag)", "fontSize": 22, "textColor": "#A78BFA", "fontStyle": "mono" },
+        { "id": "m2", "kind": "badge", "x": 860, "y": 205, "w": 50, "h": 50, "radius": 10, "fill": "#FB718533", "stroke": "#FB7185", "strokeWidth": 2.5, "glow": "#FB7185", "text": "I", "textColor": "#FB7185", "fontSize": 26, "zIndex": 3 },
+
+        { "id": "core3", "kind": "box", "x": 980, "y": 185, "w": 390, "h": 240, "radius": 18, "fill": "#141826", "stroke": "#64748B", "strokeWidth": 2.0, "text": "Core 3", "subtext": "flag = ???\nInvQueue: INV(flag)", "fontSize": 22, "textColor": "#94A3B8", "fontStyle": "mono" },
+        { "id": "m3", "kind": "badge", "x": 1300, "y": 205, "w": 50, "h": 50, "radius": 10, "fill": "#FB718533", "stroke": "#FB7185", "strokeWidth": 2.2, "text": "I", "textColor": "#FB7185", "fontSize": 26, "zIndex": 3 },
+
+        { "id": "core4", "kind": "box", "x": 1420, "y": 185, "w": 390, "h": 240, "radius": 18, "fill": "#141826", "stroke": "#64748B", "strokeWidth": 2.0, "text": "Core 4", "subtext": "flag = ???\nInvQueue: INV(flag)", "fontSize": 22, "textColor": "#94A3B8", "fontStyle": "mono" },
+        { "id": "m4", "kind": "badge", "x": 1740, "y": 205, "w": 50, "h": 50, "radius": 10, "fill": "#FB718533", "stroke": "#FB7185", "strokeWidth": 2.2, "text": "I", "textColor": "#FB7185", "fontSize": 26, "zIndex": 3 },
+
+        { "id": "bus", "kind": "pill", "x": 100, "y": 500, "w": 1710, "h": 62, "fill": "#FB718522", "stroke": "#FB7185", "strokeWidth": 2.5, "glow": "#FB718544", "text": "INTERNAL INTERCONNECT  (COHERENCY BUS — MESI INVALIDATION)", "fontSize": 20, "textColor": "#FB7185", "fontStyle": "mono" },
+
+        { "id": "fence", "kind": "box", "x": 100, "y": 625, "w": 820, "h": 185, "radius": 18, "fill": "#0F172A", "stroke": "#FBBF24", "strokeWidth": 2.4, "glow": "#FBBF2444", "text": "x86-64:  lock addl $0, -64(%rsp)", "subtext": "ARM64:  stlr (Store-Release)  /  ldar (Load-Acquire)\nMemory fence drains store buffers & blocks reordering.", "fontSize": 23, "textColor": "#FBBF24", "fontStyle": "mono" },
+        { "id": "ram", "kind": "box", "x": 980, "y": 625, "w": 830, "h": 185, "radius": 18, "fill": "#0F2329", "stroke": "#2DD4BF", "strokeWidth": 2.4, "text": "Main Memory (RAM)", "subtext": "Updated via System Bus writeback when required.\nOther cores refetch the fresh cache line as Shared (S).", "fontSize": 23, "textColor": "#2DD4BF", "fontStyle": "mono" }
+      ],
+      "arrows": [
+        { "id": "a_c1_b", "x1": 295, "y1": 430, "x2": 295, "y2": 495, "color": "#38BDF8", "width": 3.5 },
+        { "id": "a_c2_b", "x1": 735, "y1": 430, "x2": 735, "y2": 495, "color": "#FB7185", "width": 3.5 },
+        { "id": "a_c3_b", "x1": 1175, "y1": 430, "x2": 1175, "y2": 495, "color": "#FB7185", "width": 3.5 },
+        { "id": "a_c4_b", "x1": 1615, "y1": 430, "x2": 1615, "y2": 495, "color": "#FB7185", "width": 3.5 },
+        { "id": "a_b_ram", "x1": 1395, "y1": 566, "x2": 1395, "y2": 620, "color": "#2DD4BF", "width": 3.5 }
+      ],
+      "packets": [
+        { "id": "p_inv1", "points": [[295, 531], [735, 531], [735, 430]], "color": "#FB7185", "label": "INVALIDATE", "speed": 0.72, "radius": 9 },
+        { "id": "p_inv2", "points": [[295, 531], [1175, 531], [1175, 430]], "color": "#FB7185", "speed": 0.72, "phase": 0.25, "radius": 8 },
+        { "id": "p_inv3", "points": [[295, 531], [1615, 531], [1615, 430]], "color": "#FB7185", "speed": 0.72, "phase": 0.45, "radius": 8 }
+      ]
+    },
+    {
+      "id": "mesi_zoom",
+      "tag": "03 / MEMORY FENCE",
+      "title": "Fence Drains Buffer → Core 2 Reads Fresh",
+      "morphDuration": 1.0,
+      "narration": "Once the hardware fence executes, Core 1 drains its store buffer. Core 2 drains its invalidate queue, suffers a cache miss on Invalid, fetches true over the coherency bus, and both cores transition cleanly to Shared.",
+      "camera": { "cx": 520, "cy": 355, "zoom": 1.55 },
+      "objects": [
+        { "id": "core1", "kind": "box", "x": 100, "y": 185, "w": 390, "h": 240, "radius": 18, "fill": "#121B30", "stroke": "#34D399", "strokeWidth": 3.0, "glow": "#34D39966", "text": "Core 1 (Writer)", "subtext": "flag = true\nStoreBuf: FLUSHED ✔", "fontSize": 22, "textColor": "#34D399", "fontStyle": "mono" },
+        { "id": "m1", "kind": "badge", "x": 420, "y": 205, "w": 50, "h": 50, "radius": 10, "fill": "#38BDF833", "stroke": "#38BDF8", "strokeWidth": 2.5, "glow": "#38BDF8", "text": "S", "textColor": "#38BDF8", "fontSize": 26, "zIndex": 3 },
+
+        { "id": "core2", "kind": "box", "x": 540, "y": 185, "w": 390, "h": 240, "radius": 18, "fill": "#121B30", "stroke": "#34D399", "strokeWidth": 3.0, "glow": "#34D39966", "text": "Core 2 (Reader)", "subtext": "flag = true  ✔\nInvQueue: DRAINED", "fontSize": 22, "textColor": "#34D399", "fontStyle": "mono" },
+        { "id": "m2", "kind": "badge", "x": 860, "y": 205, "w": 50, "h": 50, "radius": 10, "fill": "#38BDF833", "stroke": "#38BDF8", "strokeWidth": 2.5, "glow": "#38BDF8", "text": "S", "textColor": "#38BDF8", "fontSize": 26, "zIndex": 3 },
+
+        { "id": "bus", "kind": "pill", "x": 100, "y": 480, "w": 830, "h": 56, "fill": "#34D39924", "stroke": "#34D399", "strokeWidth": 2.5, "glow": "#34D39955", "text": "CACHE-TO-CACHE FETCH:  flag = true", "fontSize": 18, "textColor": "#34D399", "fontStyle": "mono" }
+      ],
+      "arrows": [
+        { "id": "a_c1_b", "x1": 295, "y1": 430, "x2": 295, "y2": 476, "color": "#34D399", "width": 4.0 },
+        { "id": "a_c2_b", "x1": 735, "y1": 476, "x2": 735, "y2": 430, "color": "#34D399", "width": 4.0 }
+      ],
+      "packets": [
+        { "id": "p_fetch", "points": [[295, 430], [295, 508], [735, 508], [735, 430]], "color": "#34D399", "label": "true", "speed": 0.78, "radius": 9 }
+      ]
+    },
+    {
+      "id": "atomicity_fail",
+      "tag": "04 / THE CATCH",
+      "title": "Why volatile Fails on count++",
+      "morphDuration": 0.95,
+      "narration": "Here is the catch. volatile never guarantees atomicity for compound operations. count plus plus splits into read, modify, and write. Two threads can read ten, both write eleven, and lose an update permanently.",
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "step_r", "kind": "box", "x": 180, "y": 210, "w": 420, "h": 160, "radius": 18, "fill": "#12243A", "stroke": "#38BDF8", "strokeWidth": 2.4, "text": "1. READ", "subtext": "T1 gets 10  •  T2 gets 10", "fontSize": 28, "textColor": "#38BDF8", "fontStyle": "mono" },
+        { "id": "step_m", "kind": "box", "x": 750, "y": 210, "w": 420, "h": 160, "radius": 18, "fill": "#22183A", "stroke": "#A78BFA", "strokeWidth": 2.4, "text": "2. MODIFY", "subtext": "T1: 10+1=11  •  T2: 10+1=11", "fontSize": 28, "textColor": "#A78BFA", "fontStyle": "mono" },
+        { "id": "step_w", "kind": "box", "x": 1320, "y": 210, "w": 420, "h": 160, "radius": 18, "fill": "#2E121B", "stroke": "#FB7185", "strokeWidth": 2.6, "glow": "#FB718555", "text": "3. WRITE", "subtext": "Both write 11 → LOST UPDATE!", "fontSize": 28, "textColor": "#FB7185", "fontStyle": "mono" },
+
+        { "id": "lbl_exp", "kind": "text", "x": 180, "y": 495, "w": 450, "h": 44, "text": "Expected (2 × 1,000,000)", "fontSize": 24, "textColor": "#F1F5F9", "align": "left" },
+        { "id": "bar_exp", "kind": "bar", "x": 180, "y": 548, "w": 1320, "h": 40, "fill": "#34D399", "glow": "#34D39988", "progress": 1.0 },
+        { "id": "val_exp", "kind": "text", "x": 1525, "y": 546, "w": 260, "h": 44, "text": "2,000,000", "fontSize": 26, "fontStyle": "mono", "textColor": "#34D399", "align": "left" },
+
+        { "id": "lbl_act", "kind": "text", "x": 180, "y": 640, "w": 450, "h": 44, "text": "Actual with volatile count++", "fontSize": 24, "textColor": "#FB7185", "align": "left" },
+        { "id": "bar_act", "kind": "bar", "x": 180, "y": 693, "w": 1320, "h": 40, "fill": "#FB7185", "glow": "#FB718588", "progress": 0.69 },
+        { "id": "val_act", "kind": "text", "x": 1525, "y": 691, "w": 260, "h": 44, "text": "1,384,912 ✕", "fontSize": 26, "fontStyle": "mono", "textColor": "#FB7185", "align": "left" }
+      ],
+      "arrows": [
+        { "id": "a_rm", "x1": 608, "y1": 290, "x2": 742, "y2": 290, "color": "#94A3B8", "width": 3.5 },
+        { "id": "a_mw", "x1": 1178, "y1": 290, "x2": 1312, "y2": 290, "color": "#FB7185", "width": 3.5 }
+      ],
+      "packets": []
+    },
+    {
+      "id": "synchronized_monitor",
+      "tag": "05 / SYNCHRONIZED",
+      "title": "Monitor Lock: Bytecode + Mutual Exclusion + Barriers",
+      "morphDuration": 0.95,
+      "narration": "A synchronized block wraps your code in monitorenter and monitorexit bytecode. Only one thread enters the ObjectMonitor while others wait in EntrySet. Lock entry runs an acquire barrier, and exit flushes every modified variable.",
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "code_sync", "kind": "code", "x": 90, "y": 175, "w": 660, "h": 400, "radius": 18, "fill": "#0B1020F5", "stroke": "#34D399", "strokeWidth": 2.4, "text": "SafeCounter.java", "fontSize": 18, "lines": [
+          "class SafeCounter {",
+          "  private final Object lock = new Object();",
+          "  private int count = 0;",
+          "",
+          "  public void increment() {",
+          "    synchronized (lock) { // monitorenter",
+          "      count++;            // ATOMIC R→M→W",
+          "    }                     // monitorexit",
+          "  }",
+          "}"
+        ], "activeLines": [5, 6, 7], "highlightColor": "#34D399" },
+
+        { "id": "monitor_box", "kind": "box", "x": 830, "y": 175, "w": 990, "h": 400, "radius": 22, "fill": "#0D1E1B", "stroke": "#34D399", "strokeWidth": 2.8, "glow": "#34D39955" },
+        { "id": "monitor_title", "kind": "text", "x": 860, "y": 195, "w": 930, "h": 36, "text": "ObjectMonitor  (Mark Word → Lock)", "fontSize": 24, "textColor": "#34D399", "align": "center", "bold": true, "zIndex": 2 },
+        { "id": "padlock", "kind": "lock", "x": 880, "y": 245, "w": 90, "h": 90, "stroke": "#34D399", "locked": true, "zIndex": 3 },
+        { "id": "owner", "kind": "pill", "x": 1005, "y": 260, "w": 755, "h": 68, "fill": "#38BDF82A", "stroke": "#38BDF8", "strokeWidth": 2.2, "text": "OWNER:  Thread 1  (count: 10 → 11)", "fontSize": 22, "textColor": "#38BDF8", "fontStyle": "mono", "zIndex": 3 },
+        { "id": "entry_set", "kind": "pill", "x": 880, "y": 370, "w": 880, "h": 66, "fill": "#FB923C24", "stroke": "#FB923C", "strokeWidth": 2.0, "text": "ENTRY SET (BLOCKED):   Thread 2   •   Thread 3", "fontSize": 21, "textColor": "#FB923C", "fontStyle": "mono", "zIndex": 3 },
+        { "id": "esc_strip", "kind": "pill", "x": 880, "y": 468, "w": 880, "h": 58, "fill": "#141D33", "stroke": "#A78BFA", "strokeWidth": 1.8, "text": "HotSpot Escalation:  Unlocked  →  Thin CAS Lock  →  OS Mutex", "fontSize": 19, "textColor": "#A78BFA", "fontStyle": "mono", "zIndex": 3 },
+
+        { "id": "rule_pill", "kind": "box", "x": 170, "y": 645, "w": 1580, "h": 140, "radius": 18, "fill": "#141D33", "stroke": "#34D399", "strokeWidth": 2.2, "text": "VISIBILITY  ✔    ORDERING  ✔    ATOMICITY  ✔", "subtext": "JDK 24+ (JEP 491) also unpins virtual threads when blocking inside synchronized!", "fontSize": 26, "textColor": "#34D399", "fontStyle": "mono" }
+      ],
+      "arrows": [
+        { "id": "a_sync_mon", "x1": 756, "y1": 375, "x2": 824, "y2": 375, "color": "#34D399", "width": 4.0 }
+      ],
+      "packets": []
+    },
+    {
+      "id": "summary",
+      "tag": "06 / CHEAT SHEET",
+      "title": "Choose the Right Tool Every Time",
+      "morphDuration": 0.95,
+      "narration": "So keep it simple. Use volatile for independent flags and single-writer publication. Use synchronized for multi-step invariants. And reach for AtomicInteger when you just need a fast lock-free counter.",
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "col_vol", "kind": "box", "x": 100, "y": 210, "w": 540, "h": 380, "radius": 22, "fill": "#141D33", "stroke": "#FBBF24", "strokeWidth": 2.6, "glow": "#FBBF2444", "text": "volatile", "subtext": "\nVisibility:  ✔\nOrdering:  ✔\nAtomicity:  ✕ (compound)\n\nLock-free • Acquire/Release fences\nBest for: flags & publication", "fontSize": 34, "textColor": "#FBBF24", "fontStyle": "mono" },
+        { "id": "col_sync", "kind": "box", "x": 690, "y": 210, "w": 540, "h": 380, "radius": 22, "fill": "#0D1E1B", "stroke": "#34D399", "strokeWidth": 2.6, "glow": "#34D39944", "text": "synchronized", "subtext": "\nVisibility:  ✔\nOrdering:  ✔\nAtomicity:  ✔ (full block)\n\nMonitor lock + OS mutex on contention\nBest for: multi-step invariants", "fontSize": 34, "textColor": "#34D399", "fontStyle": "mono" },
+        { "id": "col_atom", "kind": "box", "x": 1280, "y": 210, "w": 540, "h": 380, "radius": 22, "fill": "#12243A", "stroke": "#38BDF8", "strokeWidth": 2.6, "glow": "#38BDF844", "text": "AtomicInteger", "subtext": "\nVisibility:  ✔\nOrdering:  ✔\nAtomicity:  ✔ (single var)\n\nCPU CAS (lock cmpxchg / casal)\nBest for: high-throughput counters", "fontSize": 34, "textColor": "#38BDF8", "fontStyle": "mono" },
+        { "id": "rule_pill", "kind": "box", "x": 220, "y": 655, "w": 1480, "h": 130, "radius": 20, "fill": "#141D33", "stroke": "#FBBF24", "strokeWidth": 2.2, "glow": "#FBBF2433", "text": "Understand the silicon beneath your Java — and concurrency stops being magic.", "subtext": "Built with Morph Video Studio  •  1080p MP4 + Editable PowerPoint Morph Deck", "fontSize": 26, "textColor": "#F8FAFC" }
+      ],
+      "arrows": [],
+      "packets": []
+    }
+  ]
+}

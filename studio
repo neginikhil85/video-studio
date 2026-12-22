@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+if [[ ! -x "$ROOT/.venv/bin/python3" ]]; then
+  echo "Environment not set up yet. Run ./setup.sh first."
+  exit 1
+fi
+exec "$ROOT/.venv/bin/python3" "$ROOT/studio.py" "$@"

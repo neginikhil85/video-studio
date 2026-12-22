@@ -1,0 +1,63 @@
+{
+  "title": "Starter Dual-Language Morph Deck",
+  "aspect": "16:9",
+  "fps": 30,
+  "captions": true,
+  "music": true,
+  "bgColor": "#0B1020",
+  "bgAccentA": "#38BDF8",
+  "bgAccentB": "#34D399",
+  "languages": [
+    { "code": "en", "label": "English", "voice": "andrew", "rate": "+5%" },
+    { "code": "hi", "label": "Hindi",   "voice": "madhur", "rate": "+3%" }
+  ],
+  "keyframes": [
+    {
+      "id": "01_intro",
+      "tag": "INTRO",
+      "title": "Welcome to Morph Video Studio",
+      "morphDuration": 0.7,
+      "narrations": {
+        "en": "Edit one simple JSON file to generate a smooth animated video with neural voiceover and selectable languages.",
+        "hi": "Sirf ek simple JSON file edit karke smooth animated video aur multiple language audio tracks banayein."
+      },
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "src", "kind": "box", "x": 210, "y": 330, "w": 520, "h": 260, "radius": 22, "fill": "#141D33", "stroke": "#38BDF8", "strokeWidth": 2.5, "glow": "#38BDF844", "text": "deck.json", "subtext": "Shapes • Code • Camera • Script", "fontSize": 34, "textColor": "#38BDF8", "fontStyle": "mono" },
+        { "id": "out", "kind": "box", "x": 1190, "y": 330, "w": 520, "h": 260, "radius": 22, "fill": "#0D1E1B", "stroke": "#34D399", "strokeWidth": 2.5, "glow": "#34D39944", "text": "1080p MP4 + PPTX", "subtext": "English + Hindi selectable audio", "fontSize": 30, "textColor": "#34D399", "fontStyle": "mono" }
+      ],
+      "arrows": [
+        { "id": "a_flow", "x1": 742, "y1": 460, "x2": 1178, "y2": 460, "color": "#FBBF24", "width": 4.0, "curve": -0.22 }
+      ],
+      "packets": [
+        { "id": "p_flow", "points": [[742, 460], [960, 412], [1178, 460]], "color": "#FBBF24", "label": "MORPH", "speed": 0.75, "radius": 9 }
+      ]
+    },
+    {
+      "id": "02_morph",
+      "tag": "BEAT 2",
+      "title": "Same IDs Morph Automatically",
+      "morphDuration": 0.95,
+      "narrations": {
+        "en": "Reuse the same object ID on the next beat and it smoothly morphs in position, size, and color. Press play and switch audio tracks anytime.",
+        "hi": "Next beat me same object ID rakho aur woh position, size aur color me smoothly morph ho jayega."
+      },
+      "camera": { "cx": 960, "cy": 540, "zoom": 1.0 },
+      "objects": [
+        { "id": "src", "kind": "box", "x": 140, "y": 210, "w": 760, "h": 440, "radius": 20, "fill": "#0B1020F5", "stroke": "#FBBF24", "strokeWidth": 2.4 },
+        { "id": "code1", "kind": "code", "x": 160, "y": 230, "w": 720, "h": 400, "radius": 16, "fill": "#0B1020F5", "stroke": "#FBBF24", "strokeWidth": 2.0, "text": "Hello.java", "fontSize": 20, "lines": [
+          "public class Hello {",
+          "  public static void main(String[] args) {",
+          "    System.out.println(\"Ready to ship!\");",
+          "  }",
+          "}"
+        ], "activeLines": [2], "highlightColor": "#34D399", "zIndex": 2 },
+        { "id": "out", "kind": "box", "x": 1020, "y": 250, "w": 740, "h": 360, "radius": 22, "fill": "#0D1E1B", "stroke": "#34D399", "strokeWidth": 2.6, "glow": "#34D39955", "text": "Ready to Customize!", "subtext": "\nCopy this file into decks/my_video.json\nRun: ./studio build decks/my_video.json --pptx", "fontSize": 32, "textColor": "#34D399" }
+      ],
+      "arrows": [
+        { "id": "a_flow", "x1": 906, "y1": 430, "x2": 1012, "y2": 430, "color": "#34D399", "width": 4.0 }
+      ],
+      "packets": []
+    }
+  ]
+}
