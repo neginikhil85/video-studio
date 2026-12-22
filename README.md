@@ -10,8 +10,8 @@ Turn a single JSON deck into a **smooth vector Morph explainer video** (1080p MP
 ## Quick Start (3 Commands)
 
 ```bash
-git clone https://github.com/neginikhil85/morph-video-studio.git
-cd morph-video-studio
+git clone https://github.com/neginikhil85/video-studio.git
+cd video-studio
 ./setup.sh
 ```
 
@@ -127,7 +127,7 @@ Use `row()`, `column()`, `grid()`, and `two_col()` from Python scripts to genera
 ## Project Structure
 
 ```text
-morph-video-studio/
+video-studio/
 ├── setup.sh                  # One-shot macOS installer & Swift compiler
 ├── studio                    # Executable CLI wrapper (./studio build ...)
 ├── studio.py                 # Deck resolver, TTS caching, PPTX & render orchestrator
